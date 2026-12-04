@@ -474,7 +474,7 @@ function renderResults() {
       </div>
       <div class="panel">
         <h2>Relation D+ – temps</h2>
-        <p class="hint">Pente de la droite = VCasc, ordonnée à l’origine = D'asc${r.n > 2 ? ` · R² = ${fmt(r.r2, 4)}` : ''}.</p>
+        <p class="hint">Pente de la droite = VCasc, ordonnée à l’origine = D'asc.${r.n > 2 ? ' Avec 3 points, le R² est presque toujours très proche de 1 : l’erreur-type (voyant de qualité) est plus parlante.' : ' Avec 2 efforts, la droite passe forcément par les deux points : pas de R².'}</p>
         <div class="chart-box"><canvas id="reg"></canvas></div>
         <h2 style="margin-top:1.4rem">Temps limite au-dessus de la VC</h2>
         <div class="tlim"><input type="number" id="tlim-v" value="${Math.round(r.vc * 1.15 / 10) * 10}" step="10" aria-label="Vitesse ascensionnelle visée en m/h"><span class="muted">m/h sur la côte test</span>
@@ -491,6 +491,18 @@ function renderResults() {
       { type: 'line', data: [{ x: 0, y: r.dprime }, { x: 10, y: r.dprime + r.vc / 6 }], borderColor: '#1E2D6E', borderWidth: 2, pointRadius: 0 },
       { data: pts, backgroundColor: '#E63E50', pointRadius: 7, pointHoverRadius: 9 },
     ] },
+    plugins: [{ id: 'equation', afterDraw(c) {
+      const { ctx, chartArea: a } = c;
+      const lines = [`D+ = ${fmt(r.vc / 60, 2)} × t + ${fmt(r.dprime, 1)}   (t en min)`, r.n > 2 ? `R² = ${fmt(r.r2, 4)}` : 'R² : non calculable (2 points)'];
+      ctx.save();
+      const w = Math.max(...lines.map(l => { ctx.font = '600 13px Outfit, system-ui, sans-serif'; return ctx.measureText(l).width; })) + 22;
+      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.strokeStyle = '#E3E6EF';
+      ctx.beginPath(); ctx.roundRect(a.left + 10, a.top + 6, w, 46, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1E2D6E'; ctx.textBaseline = 'top';
+      ctx.font = '600 13px Outfit, system-ui, sans-serif'; ctx.fillText(lines[0], a.left + 21, a.top + 13);
+      ctx.font = '500 12.5px Figtree, system-ui, sans-serif'; ctx.fillStyle = r.n > 2 ? '#1E2D6E' : '#8990AC'; ctx.fillText(lines[1], a.left + 21, a.top + 32);
+      ctx.restore();
+    } }],
     options: { ...baseChartOpts({ x: 'Durée (min)', y: 'D+ (m)' }), scales: { ...baseChartOpts({ x: 'Durée (min)', y: 'D+ (m)' }).scales, x: { ...baseChartOpts({ x: 'Durée (min)' }).scales.x, type: 'linear', min: 0, max: 10 }, y: { ...baseChartOpts({ y: 'D+ (m)' }).scales.y, min: 0 } } },
   }));
 }
